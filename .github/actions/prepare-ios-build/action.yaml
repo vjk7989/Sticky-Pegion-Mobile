@@ -144,7 +144,7 @@ runs:
 
     - name: Cache Pods
       if: inputs.save-cache != 'false'
-      uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ios/Pods
@@ -155,7 +155,7 @@ runs:
 
     - name: Restore Pods
       if: inputs.save-cache == 'false'
-      uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ios/Pods
@@ -168,7 +168,7 @@ runs:
     # native extensions under vendor/bundle are not portable across arm64/x86_64.
     - name: Cache CocoaPods Ruby gems
       if: inputs.save-cache != 'false'
-      uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: vendor/bundle
         key: ${{ runner.os }}-${{ runner.arch }}-cocoapods-gems-${{ hashFiles('Gemfile.lock') }}
@@ -177,7 +177,7 @@ runs:
 
     - name: Restore CocoaPods Ruby gems
       if: inputs.save-cache == 'false'
-      uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: vendor/bundle
         key: ${{ runner.os }}-${{ runner.arch }}-cocoapods-gems-${{ hashFiles('Gemfile.lock') }}
