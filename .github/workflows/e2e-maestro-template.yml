@@ -172,7 +172,7 @@ jobs:
       commit-sha: ${{ steps.commit.outputs.sha }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.MOBILE_VERSION }}
           sparse-checkout: detox/provision
@@ -258,14 +258,14 @@ jobs:
           fi
 
       - name: Checkout Repository
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.MOBILE_VERSION }}
 
       # e2e-test-stack only: the open action runs on Node 26; prepare-node-deps then switches to the specs' version.
       - name: ci/e2e-test-stack-setup-node
         if: inputs.e2e_test_stack
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
           package-manager-cache: false
@@ -315,7 +315,7 @@ jobs:
 
       - name: Cache Maestro
         id: maestro-cache
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.maestro
           key: maestro-c8c361be1cc89b2e742f185466a302a22778be6b-macos
@@ -340,7 +340,7 @@ jobs:
         run: ~/.maestro/bin/maestro --version
 
       - name: Download iOS Simulator Build
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ios-build-simulator-${{ env.ARTIFACT_RUN_ID }}
           # Reusable workflows have their own github.run_id; when Maestro is
@@ -711,7 +711,7 @@ jobs:
 
       - name: Upload Maestro Artifacts
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           # A re-run of failed flows runs in the same workflow run: its own name.
           name: maestro-ios-results-${{ github.run_id }}${{ inputs.results-artifact != '' && '-rerun' || '' }}
@@ -772,7 +772,7 @@ jobs:
       - name: Upload re-run results
         if: always() && inputs.results-artifact != '' && hashFiles('build/maestro-report.xml') != ''
         continue-on-error: true
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs.results-artifact }}
           path: build/maestro-report.xml
@@ -787,7 +787,7 @@ jobs:
         id: upload-evidence
         if: always() && inputs.tsio-shard-name != '' && hashFiles('build/triage-evidence/*.json') != ''
         continue-on-error: true
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: triage-evidence-${{ inputs.tsio-shard-name }}-${{ github.run_id }}
           path: build/triage-evidence/
@@ -799,7 +799,7 @@ jobs:
       - name: Upload triage evidence (retry)
         if: always() && steps.upload-evidence.outcome == 'failure'
         continue-on-error: true
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: triage-evidence-${{ inputs.tsio-shard-name }}-${{ github.run_id }}
           path: build/triage-evidence/
@@ -1032,14 +1032,14 @@ jobs:
           fi
 
       - name: Checkout Repository
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.MOBILE_VERSION }}
 
       # e2e-test-stack only: the open action runs on Node 26; prepare-node-deps then switches to the specs' version.
       - name: ci/e2e-test-stack-setup-node
         if: inputs.e2e_test_stack
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
           package-manager-cache: false
@@ -1096,7 +1096,7 @@ jobs:
 
       - name: Cache Maestro
         id: maestro-cache
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.maestro
           key: maestro-c8c361be1cc89b2e742f185466a302a22778be6b-linux
@@ -1121,7 +1121,7 @@ jobs:
         run: ~/.maestro/bin/maestro --version
 
       - name: Download Maestro Android Build
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: android-maestro-build-files-${{ env.ARTIFACT_RUN_ID }}
           run-id: ${{ env.ARTIFACT_RUN_ID }}
@@ -1174,7 +1174,7 @@ jobs:
       # Same SDK cache strategy as e2e-android-template.yml (API 35, workspace cache).
       - name: Cache Android SDK components
         id: android-sdk-cache
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .android-sdk-cache
           key: android-sdk-${{ env.E2E_ANDROID_API_LEVEL }}-google-apis-x86_64-v2
@@ -1226,7 +1226,7 @@ jobs:
           cp -a "${ANDROID_HOME}/system-images/android-${API_LEVEL}" .android-sdk-cache/system-images/
 
       - name: Cache Android Emulator & AVD
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             detox/.android
@@ -1545,7 +1545,7 @@ jobs:
 
       - name: Upload Maestro Artifacts
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           # A re-run of failed flows runs in the same workflow run: its own name.
           name: maestro-android-results-${{ github.run_id }}${{ inputs.results-artifact != '' && '-rerun' || '' }}
@@ -1605,7 +1605,7 @@ jobs:
       - name: Upload re-run results
         if: always() && inputs.results-artifact != '' && hashFiles('build/maestro-report.xml') != ''
         continue-on-error: true
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs.results-artifact }}
           path: build/maestro-report.xml
@@ -1620,7 +1620,7 @@ jobs:
         id: upload-evidence
         if: always() && inputs.tsio-shard-name != '' && hashFiles('build/triage-evidence/*.json') != ''
         continue-on-error: true
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: triage-evidence-${{ inputs.tsio-shard-name }}-${{ github.run_id }}
           path: build/triage-evidence/
@@ -1632,7 +1632,7 @@ jobs:
       - name: Upload triage evidence (retry)
         if: always() && steps.upload-evidence.outcome == 'failure'
         continue-on-error: true
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: triage-evidence-${{ inputs.tsio-shard-name }}-${{ github.run_id }}
           path: build/triage-evidence/
