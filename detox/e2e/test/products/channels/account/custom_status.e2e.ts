@@ -1,0 +1,163 @@
+// Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
+// See LICENSE.txt for license information.
+
+// *******************************************************************
+// - [#] indicates a test step (e.g. # Go to a screen)
+// - [*] indicates an assertion (e.g. * Check the title)
+// - Use element testID when selecting an element. Create one if none.
+// *******************************************************************
+
+import {
+    Setup,
+    Status,
+    User,
+} from '@support/server_api';
+import {
+    serverOneUrl,
+    siteOneUrl,
+} from '@support/test_config';
+import {
+    AccountScreen,
+    CustomStatusScreen,
+    HomeScreen,
+    LoginScreen,
+    ServerScreen,
+} from '@support/ui/screen';
+import {isIos, timeouts, wait} from '@support/utils';
+import {expect, waitFor} from 'detox';
+
+describe('Account - Custom Status', () => {
+    const serverOneDisplayName = 'Server 1';
+
+    let testUser: any;
+
+    beforeAll(async () => {
+        const {user} = await Setup.apiInit(siteOneUrl);
+        testUser = user;
+
+        // # Log in to server
+        await ServerScreen.connectToServer(serverOneUrl, serverOneDisplayName);
+        await LoginScreen.login(testUser);
+    });
+
+    beforeEach(async () => {
+        const channelList = element(by.id('channel_list.screen'));
+        const accountScreen = element(by.id('account.screen'));
+        const customStatusScreen = element(by.id('custom_status.screen'));
+
+        try {
+            await waitFor(customStatusScreen).toBeVisible().withTimeout(timeouts.TWO_SEC);
+            /* eslint-disable no-await-in-loop */
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    if (isIos()) {
+                        await element(by.id('close.custom_status.button')).tap();
+                    } else {
+                        await device.pressBack();
+                    }
+                    await wait(timeouts.ONE_SEC);
+                    await waitFor(customStatusScreen).not.toBeVisible().withTimeout(timeouts.TWO_SEC);
+                    break;
+                } catch { /* dismissal didn't take, retry */ }
+            }
+            /* eslint-enable no-await-in-loop */
+        } catch {
+            /* No lingering modal — fall through to the normal probe below */
+        }
+
+        const probe = async () => {
+            try {
+                await waitFor(channelList).toExist().withTimeout(timeouts.TWO_SEC);
+                return true;
+            } catch { /* not on channel list */ }
+            try {
+                await waitFor(accountScreen).toExist().withTimeout(timeouts.TWO_SEC);
+                return true;
+            } catch { /* not on account either */ }
+            return false;
+        };
+
+        if (await probe()) {
+            await User.apiLogin(siteOneUrl, testUser);
+            await Status.apiUnsetCustomStatus(siteOneUrl, testUser.id);
+            return;
+        }
+
+        // Gentle recovery: dismiss whatever modal is on top.
+        /* eslint-disable no-await-in-loop */
+        for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+                if (isIos()) {
+                    // Custom-status modal X (only present if the modal is open).
+                    await element(by.id('close.custom_status.button')).tap();
+                } else {
+                    await device.pressBack();
+                }
+                await wait(timeouts.ONE_SEC);
+            } catch { /* nothing to dismiss */ }
+            if (await probe()) {
+                await User.apiLogin(siteOneUrl, testUser);
+                await Status.apiUnsetCustomStatus(siteOneUrl, testUser.id);
+                return;
+            }
+        }
+        /* eslint-enable no-await-in-loop */
+
+        throw new Error('beforeEach: expected channel_list.screen or account.screen, neither was visible after recovery attempts');
+    });
+
+    afterAll(async () => {
+        // # Log out
+        await HomeScreen.logout();
+    });
+
+    it('MM-T4990_1 - should match elements on custom status screen', async () => {
+        // # Go to account screen and open custom status screen
+        await openCustomStatusScreen();
+
+        // * Verify basic elements on custom status screen
+        await expect(CustomStatusScreen.doneButton).toBeVisible();
+        await expect(CustomStatusScreen.getCustomStatusEmoji('default')).toBeVisible();
+        await expect(CustomStatusScreen.statusInput).toBeVisible();
+        await expect(CustomStatusScreen.suggestions).toExist();
+
+        // * Verify all 5 suggested statuses
+        await verifyAllSuggestedStatuses();
+
+        // # Go back to account screen
+        await CustomStatusScreen.close();
+    });
+});
+
+// ==================== Helper Functions ====================
+
+const openCustomStatusScreen = async () => {
+    await AccountScreen.open();
+    await CustomStatusScreen.open();
+    await CustomStatusScreen.toBeVisible();
+};
+
+const verifyAllSuggestedStatuses = async () => {
+    await expect(CustomStatusScreen.suggestions).toExist();
+    await verifySuggestedOrRecentCustomStatus('calendar', 'In a meeting', 'one_hour');
+    await verifySuggestedOrRecentCustomStatus('hamburger', 'Out for lunch', 'thirty_minutes');
+    await verifySuggestedOrRecentCustomStatus('sneezing_face', 'Out sick', 'today');
+    await verifySuggestedOrRecentCustomStatus('house', 'Working from home', 'today');
+    await verifySuggestedOrRecentCustomStatus('palm_tree', 'On a vacation', 'this_week');
+};
+
+const verifySuggestedOrRecentCustomStatus = async (emojiName: string, text: string, duration: string) => {
+    try {
+        const {customStatusSuggestionEmoji, customStatusSuggestionText, customStatusSuggestionDuration} =
+            CustomStatusScreen.getSuggestedCustomStatus(emojiName, text, duration);
+        await expect(customStatusSuggestionEmoji).toExist();
+        await expect(customStatusSuggestionText).toBeVisible();
+        await expect(customStatusSuggestionDuration).toBeVisible();
+    } catch {
+        const {customStatusSuggestionEmoji, customStatusSuggestionText, customStatusSuggestionDuration} =
+            CustomStatusScreen.getRecentCustomStatus(emojiName, text, duration);
+        await expect(customStatusSuggestionEmoji).toExist();
+        await expect(customStatusSuggestionText).toBeVisible();
+        await expect(customStatusSuggestionDuration).toBeVisible();
+    }
+};
