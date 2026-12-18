@@ -6,9 +6,9 @@
     "TestServerUrl": "http://localhost:8065",
     "AutoSelectServerUrl": false,
 
-    "WebsiteURL": "https://mattermost.com",
-    "ServerNoticeURL": "https://github.com/mattermost/mattermost-server/blob/master/NOTICE.txt",
-    "MobileNoticeURL": "https://github.com/mattermost/mattermost-mobile/blob/master/NOTICE.txt",
+    "WebsiteURL": "https://github.com/stickypigeon",
+    "ServerNoticeURL": "https://github.com/stickypigeon/sticky-pigeon/blob/master/NOTICE.txt",
+    "MobileNoticeURL": "https://github.com/stickypigeon/sticky-pigeon-mobile/blob/master/NOTICE.txt",
 
     "RudderApiKey": "",
 
