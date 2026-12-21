@@ -144,14 +144,14 @@ jobs:
     steps:
       # This workflow's own commit, never the one under test: only the bundle runs, and it reads nothing.
       - name: e2e-tests/checkout-action
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: .github/actions/e2e-test-dispatch
 
       - name: e2e-tests/setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
 
@@ -455,7 +455,7 @@ jobs:
       # Workflow ref, not the commit under test. The status rule, the report URL,
       # and the owner check must not come from that commit.
       - name: e2e-tests/checkout-action
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -468,7 +468,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: e2e-tests/setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
 
